@@ -161,9 +161,11 @@ function markdownFor(info) {
     return md;
   }
 
-  const C_WORD = color("colorWord", "--vscode-charts-blue, #3794ff");
-  const C_MEAN = color("colorMeaning", "--vscode-charts-orange, #ce9178");
-  const C_UNKNOWN = color("colorMeaning", "--vscode-charts-orange, #ce9178");
+  // Lưu ý: sanitizer của VSCode chỉ giữ style trên <span> và chỉ chấp nhận
+  // color:#hex hoặc color:var(--vscode-xxx) — KHÔNG có fallback ", #hex".
+  const C_WORD = color("colorWord", "var(--vscode-charts-blue)");
+  const C_MEAN = color("colorMeaning", "var(--vscode-charts-orange)");
+  const C_UNKNOWN = color("colorMeaning", "var(--vscode-charts-orange)");
   const C_DIM = "var(--vscode-descriptionForeground)";
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -173,14 +175,14 @@ function markdownFor(info) {
       ? w.meanings.slice(0, max).join("; ").replace(/`/g, "'")
       : t("hoverUnknown");
     const mColor = w.meanings.length ? C_MEAN : C_UNKNOWN;
-    return `<span style="color:${C_WORD}">${esc(w.word.padEnd(width))}</span><span style="color:${C_DIM}"> : </span><span style="color:${mColor}">${esc(meaning)}</span>`;
+    return `<span style="color:${C_WORD};">${esc(w.word.padEnd(width))}</span><span style="color:${C_DIM};"> : </span><span style="color:${mColor};">${esc(meaning)}</span>`;
   });
   if (lines.length === 0) {
-    lines.push(`<span style="color:${C_WORD}">${esc(info.raw.padEnd(width))}</span><span style="color:${C_DIM}"> : </span><span style="color:${C_UNKNOWN}">${esc(t("hoverUnknown"))}</span>`);
+    lines.push(`<span style="color:${C_WORD};">${esc(info.raw.padEnd(width))}</span><span style="color:${C_DIM};"> : </span><span style="color:${C_UNKNOWN};">${esc(t("hoverUnknown"))}</span>`);
   }
 
   const md = new vscode.MarkdownString(
-    `**\`${info.raw}\`** → _${lang()}_\n\n<pre style="font-family:var(--vscode-editor-font-family);margin:0">${lines.join("\n")}</pre>`,
+    `**\`${info.raw}\`** → _${lang()}_\n\n<pre><code>${lines.join("\n")}</code></pre>`,
     true
   );
   md.isTrusted = true;
