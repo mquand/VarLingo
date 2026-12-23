@@ -36,6 +36,10 @@ function maxMeanings() {
   return getConfig().get("maxMeanings", 3);
 }
 
+function isPaused(context) {
+  return context.globalState.get("paused", false) || !getConfig().get("hoverEnabled", true);
+}
+
 function color(key, fallbackVar) {
   const v = getConfig().get(key, "").trim();
   return v || `var(${fallbackVar})`;
@@ -190,26 +194,29 @@ function showPanel(title, html) {
 }
 
 function activate(context) {
-  if (getConfig().get("hoverEnabled", true)) {
-    context.subscriptions.push(
-      vscode.languages.registerHoverProvider({ pattern: "**" }, {
-        async provideHover(document, position) {
-          const line = document.lineAt(position.line).text;
-          const found = wordAt(line, position.character);
-          if (!found) return null;
+  context.subscriptions.push(
+    vscode.languages.registerHoverProvider({ pattern: "**" }, {
+      async provideHover(document, position) {
+        if (isPaused(context)) return null;
+        const line = document.lineAt(position.line).text;
+        const found = wordAt(line, position.character);
+        if (!found) return null;
 
-          const info = await analyze(found.raw);
-          if (!info.words.length) return null;
-          return new vscode.Hover(markdownFor(info));
-        },
-      })
-    );
-  }
+        const info = await analyze(found.raw);
+        if (!info.words.length) return null;
+        return new vscode.Hover(markdownFor(info));
+      },
+    })
+  );
 
   // Command dịch: ưu tiên selection (dịch cả cụm), không có thì dịch từ dưới con trỏ
   const cmd = vscode.commands.registerCommand("varlingo.translateWord", async () => {
     const editor = vscode.window.activeTextEditor;
     if (!editor) return;
+    if (isPaused(context)) {
+      vscode.window.showInformationMessage(t("pausedMsg"));
+      return;
+    }
 
     const selected = editor.document.getText(editor.selection).trim();
     if (selected) {
@@ -232,13 +239,14 @@ function activate(context) {
   });
   context.subscriptions.push(cmd);
 
-  // Đổi ngôn ngữ đích nhanh qua status bar
+  // Status bar: click mở menu (đổi ngôn ngữ / tạm dừng / check update)
   const sb = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
   const updateSb = () => {
-    sb.text = `$(globe) ${lang()}`;
-    sb.tooltip = t("sbTooltip", lang());
+    const paused = isPaused(context);
+    sb.text = paused ? `$(debug-pause) ${lang()}` : `$(globe) ${lang()}`;
+    sb.tooltip = paused ? t("sbPausedTooltip") : t("sbTooltip", lang());
   };
-  sb.command = "varlingo.pickLanguage";
+  sb.command = "varlingo.statusMenu";
   updateSb();
   sb.show();
   context.subscriptions.push(sb);
@@ -255,7 +263,32 @@ function activate(context) {
   });
   context.subscriptions.push(pick);
 
-  // Refresh status bar + i18n khi đổi setting
+  const togglePause = async () => {
+    const paused = !context.globalState.get("paused", false);
+    await context.globalState.update("paused", paused);
+    updateSb();
+    vscode.window.showInformationMessage(paused ? t("pausedMsg") : t("resumedMsg"));
+  };
+
+  const statusMenu = vscode.commands.registerCommand("varlingo.statusMenu", async () => {
+    const paused = isPaused(context);
+    const items = [
+      { id: "lang", label: `$(globe) ${t("menuPickLang")}`, description: lang() },
+      { id: "toggle", label: paused ? `$(play) ${t("menuResume")}` : `$(debug-pause) ${t("menuPause")}` },
+      { id: "update", label: `$(cloud-download) ${t("menuCheckUpdates")}` },
+    ];
+    const sel = await vscode.window.showQuickPick(items, {
+      placeHolder: t("menuTitle"),
+      ignoreFocusOut: true,
+    });
+    if (!sel) return;
+    if (sel.id === "lang") vscode.commands.executeCommand("varlingo.pickLanguage");
+    else if (sel.id === "toggle") togglePause();
+    else if (sel.id === "update") vscode.commands.executeCommand("varlingo.checkForUpdates");
+  });
+  context.subscriptions.push(statusMenu);
+
+  // Refresh status bar + i18n khi đổi setting (kể cả hoverEnabled)
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration("varlingo")) updateSb();

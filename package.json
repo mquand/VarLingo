@@ -2,7 +2,7 @@
   "name": "varlingo",
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "publisher": "mhquan",
   "license": "MIT",
   "author": "mquand",
@@ -32,6 +32,11 @@
       {
         "command": "varlingo.pickLanguage",
         "title": "VarLingo: Pick Target Language",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "varlingo.statusMenu",
+        "title": "VarLingo: Status / Pause / Language",
         "icon": "$(globe)"
       }
     ],
