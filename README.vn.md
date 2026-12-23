@@ -30,6 +30,8 @@ name          → tên
 
 **Command** — chuột phải → "VarLingo: Dịch tên biến/từ dưới con trỏ" (hoặc `Cmd+Shift+P` → "VarLingo") → panel chi tiết bên cạnh.
 
+**Cập nhật** — extension tự check [GitHub Releases](https://github.com/mquand/VarLingo/releases) khoảng 20s sau khi khởi động; có bản `.vsix` mới hơn sẽ hiện thông báo, bấm "Cập nhật ngay" là tải + cài luôn. Check thủ công: `Cmd+Shift+P` → "VarLingo: Check for Updates".
+
 Dịch được mọi token giống identifier: biến, tên hàm, key object, tên cột DB, class name — kể cả từ đơn lẻ trong string literal.
 
 ## Settings
@@ -42,6 +44,7 @@ Dịch được mọi token giống identifier: biến, tên hàm, key object, t
 | `varlingo.targetLanguage` | `vi` | Ngôn ngữ đích: `vi`, `en`, `ja`... |
 | `varlingo.hoverEnabled` | `true` | Bật/tắt hover |
 | `varlingo.maxMeanings` | `3` | Số nghĩa tối đa mỗi từ |
+| `varlingo.autoCheckUpdates` | `true` | Tự check GitHub Releases khi khởi động |
 
 Lấy key: Microsoft Translator (Azure, free ~2M ký tự/tháng), DeepL (free ~500k/tháng), Google Cloud Translation (free ~500k/tháng).
 

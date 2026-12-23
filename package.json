@@ -2,7 +2,7 @@
   "name": "varlingo",
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "local",
   "license": "MIT",
   "author": "mquand",
@@ -23,6 +23,11 @@
         "command": "varlingo.translateWord",
         "title": "VarLingo: Dịch tên biến/từ dưới con trỏ",
         "icon": "$(symbol-variable)"
+      },
+      {
+        "command": "varlingo.checkForUpdates",
+        "title": "VarLingo: Check for Updates",
+        "icon": "$(cloud-download)"
       }
     ],
     "menus": {
@@ -66,6 +71,11 @@
           "type": "number",
           "default": 3,
           "description": "Số nghĩa tối đa hiển thị cho mỗi từ"
+        },
+        "varlingo.autoCheckUpdates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Tự check bản cập nhật mới trên GitHub Releases sau khi khởi động"
         }
       }
     }

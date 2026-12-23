@@ -3,6 +3,7 @@
 const vscode = require("vscode");
 const { parseIdentifier, wordAt } = require("./lib/tokenizer");
 const tr = require("./lib/translate");
+const updater = require("./lib/updater");
 
 const SOURCE_LABEL = {
   google: "Google (free)",
@@ -173,6 +174,16 @@ function activate(context) {
     panel.webview.html = renderPanelHtml(info);
   });
   context.subscriptions.push(cmd);
+
+  // Check update thủ công + tự check 1 lần sau khi khởi động
+  context.subscriptions.push(
+    vscode.commands.registerCommand("varlingo.checkForUpdates", () => updater.checkForUpdates(context, true))
+  );
+
+  if (getConfig().get("autoCheckUpdates", true)) {
+    const timer = setTimeout(() => updater.checkForUpdates(context, false), 20000);
+    context.subscriptions.push({ dispose: () => clearTimeout(timer) });
+  }
 }
 
 function deactivate() {}

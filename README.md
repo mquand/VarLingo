@@ -30,6 +30,8 @@ name          → tên
 
 **Command** — right-click → "VarLingo: Translate word under cursor" (or `Cmd+Shift+P` → "VarLingo") → detailed panel beside the editor.
 
+**Updates** — the extension checks [GitHub Releases](https://github.com/mquand/VarLingo/releases) automatically ~20s after startup and notifies you when a newer `.vsix` is available. One click downloads and installs it. Manual check: `Cmd+Shift+P` → "VarLingo: Check for Updates".
+
 Works on any identifier-like token: variables, function names, object keys, DB columns, class names — even single words inside string literals.
 
 ## Settings
@@ -42,6 +44,7 @@ Works on any identifier-like token: variables, function names, object keys, DB c
 | `varlingo.targetLanguage` | `vi` | Target language: `vi`, `en`, `ja`... |
 | `varlingo.hoverEnabled` | `true` | Toggle hover tooltips |
 | `varlingo.maxMeanings` | `3` | Max meanings shown per word |
+| `varlingo.autoCheckUpdates` | `true` | Auto-check GitHub Releases on startup |
 
 Get a key: Microsoft Translator (Azure, ~2M chars/month free), DeepL (~500k chars/month free), Google Cloud Translation (~500k chars/month free).
 
