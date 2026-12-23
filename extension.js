@@ -79,7 +79,8 @@ const PANEL_CSS = `
   table { border-collapse: collapse; width: 100%; }
   td { padding: 3px 8px; vertical-align: top; font-size: 13px; }
   td.word { font-family: var(--vscode-editor-font-family); white-space: nowrap; color: var(--vscode-charts-blue, #3794ff); }
-  td.mean-unknown { color: var(--vscode-charts-orange, #ce9178); font-style: italic; }
+  td.mean { color: var(--vscode-charts-orange, #ce9178); }
+  td.mean-unknown { color: var(--vscode-charts-orange, #ce9178); font-style: italic; opacity: .75; }
   .arrow { text-align: center; color: var(--vscode-descriptionForeground); padding: 4px 0; }
   .badge { font-size: 11px; }
   .badge.ok { color: #4ec9b0; } .badge.no { color: #ce9178; }
@@ -99,7 +100,7 @@ function renderPanelHtml(info) {
         .map((w) => {
           const known = w.meanings.length > 0;
           const badge = `<span class="badge ${known ? "ok" : "no"}" title="${SOURCE_LABEL[w.source] || ""}">${known ? "✓" : "?"}</span>`;
-          return `<tr><td class="word">${escapeHtml(w.word)} ${badge}</td><td${known ? "" : ' class="mean-unknown"'}>${escapeHtml(meaningText(w, max))}</td></tr>`;
+          return `<tr><td class="word">${escapeHtml(w.word)} ${badge}</td><td class="${known ? "mean" : "mean-unknown"}">${escapeHtml(meaningText(w, max))}</td></tr>`;
         })
         .join("")
     : `<tr><td class="word">${escapeHtml(info.raw)}</td><td><em>${escapeHtml(t("hoverUnknown"))}</em></td></tr>`;
@@ -129,7 +130,7 @@ function markdownFor(info) {
   const width = Math.max(...info.words.map((w) => w.word.length), 3);
 
   const C_WORD = "var(--vscode-charts-blue, #3794ff)";
-  const C_MEAN = "var(--vscode-foreground)";
+  const C_MEAN = "var(--vscode-charts-orange, #ce9178)";
   const C_UNKNOWN = "var(--vscode-charts-orange, #ce9178)";
   const C_DIM = "var(--vscode-descriptionForeground)";
 
