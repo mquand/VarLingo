@@ -45,23 +45,19 @@ async function analyze(raw) {
 
   const decorate = (w) => byWord.get(w) || { word: w, meanings: [], source: "none" };
 
-  // Dedupe: mỗi từ chỉ hiện 1 lần (lần xuất hiện đầu tiên).
-  // Segment toàn từ lặp -> repeated=true, hiển thị ghi chú thay vì dịch lại.
+  // Dedupe: mỗi từ chỉ hiện 1 lần (lần xuất hiện đầu tiên), list phẳng.
   const seen = new Set();
-  const segments = parsed.segments.map((seg) => {
-    const fresh = [];
-    let hadWords = false;
+  const words = [];
+  for (const seg of parsed.segments) {
     for (const w of seg.words) {
-      hadWords = true;
       if (!seen.has(w)) {
         seen.add(w);
-        fresh.push(decorate(w));
+        words.push(decorate(w));
       }
     }
-    return { raw: seg.raw, words: fresh, repeated: hadWords && fresh.length === 0 };
-  });
+  }
 
-  return { raw: parsed.raw, segments };
+  return { raw: parsed.raw, words };
 }
 
 function meaningText(w, max) {
@@ -97,26 +93,20 @@ function page(title, bodyHtml) {
 
 function renderPanelHtml(info) {
   const max = maxMeanings();
-  const segHtml = info.segments.map((seg) => {
-    if (seg.repeated) {
-      return `<div class="seg"><div class="seg-raw">${escapeHtml(seg.raw)}</div><em>${escapeHtml(t("repeatedNote"))}</em></div>`;
-    }
-    const wordRows = seg.words.length
-      ? seg.words
-          .map((w) => {
-            const known = w.meanings.length > 0;
-            const badge = `<span class="badge ${known ? "ok" : "no"}" title="${SOURCE_LABEL[w.source] || ""}">${known ? "✓" : "?"}</span>`;
-            return `<tr><td class="word">${escapeHtml(w.word)} ${badge}</td><td>${escapeHtml(meaningText(w, max))}</td></tr>`;
-          })
-          .join("")
-      : `<tr><td class="word">${escapeHtml(seg.raw)}</td><td><em>${escapeHtml(t("hoverUnknown"))}</em></td></tr>`;
-    return `<div class="seg"><div class="seg-raw">${escapeHtml(seg.raw)}</div><table>${wordRows}</table></div>`;
-  }).join('<div class="arrow">→</div>');
+  const rows = info.words.length
+    ? info.words
+        .map((w) => {
+          const known = w.meanings.length > 0;
+          const badge = `<span class="badge ${known ? "ok" : "no"}" title="${SOURCE_LABEL[w.source] || ""}">${known ? "✓" : "?"}</span>`;
+          return `<tr><td class="word">${escapeHtml(w.word)} ${badge}</td><td>${escapeHtml(meaningText(w, max))}</td></tr>`;
+        })
+        .join("")
+    : `<tr><td class="word">${escapeHtml(info.raw)}</td><td><em>${escapeHtml(t("hoverUnknown"))}</em></td></tr>`;
 
   return page(
     "word",
     `<h2>🔤 <code>${escapeHtml(info.raw)}</code> <span style="font-weight:400;color:var(--vscode-descriptionForeground)">→ ${escapeHtml(lang())}</span></h2>
-    ${segHtml}
+    <div class="seg"><table>${rows}</table></div>
     <div class="hint">${t("panelHint")}</div>`
   );
 }
@@ -135,36 +125,15 @@ function renderTextPanelHtml(result) {
 
 function markdownFor(info) {
   const max = maxMeanings();
+  const width = Math.max(...info.words.map((w) => w.word.length), 3);
 
-  // Gom tất cả từ để tính độ rộng cột căn đều
-  const allWords = [];
-  for (const seg of info.segments) {
-    for (const w of seg.words) allWords.push(w.word);
-    if (seg.words.length === 0) allWords.push(seg.raw);
-  }
-  const width = Math.max(...allWords.map((w) => w.length), 3);
-
-  const meaning = (w) =>
-    w.meanings.length
+  const lines = info.words.map((w) => {
+    const meaning = w.meanings.length
       ? w.meanings.slice(0, max).join("; ").replace(/`/g, "'")
       : t("hoverUnknown");
-
-  const lines = [];
-  for (const seg of info.segments) {
-    if (seg.repeated) {
-      lines.push(`${seg.raw} → ${t("repeatedNote")}`);
-      continue;
-    }
-    if (seg.words.length === 0) {
-      lines.push(`${seg.raw.padEnd(width)} → ${meaning({ meanings: [] })}`);
-      continue;
-    }
-    if (seg.words.length > 1) lines.push(seg.raw); // segment gộp: in tên segment làm header
-    for (const w of seg.words) {
-      const indent = seg.words.length > 1 ? "  " : "";
-      lines.push(`${indent}${w.word.padEnd(width)} → ${meaning(w)}`);
-    }
-  }
+    return `  ${w.word.padEnd(width)} : ${meaning}`;
+  });
+  if (lines.length === 0) lines.push(`  ${info.raw.padEnd(width)} : ${t("hoverUnknown")}`);
 
   const md = new vscode.MarkdownString(
     `**\`${info.raw}\`** → _${lang()}_\n\n\`\`\`\n${lines.join("\n")}\n\`\`\``,
@@ -189,7 +158,7 @@ function activate(context) {
           if (!found) return null;
 
           const info = await analyze(found.raw);
-          if (!info.segments.some((s) => s.words.length)) return null;
+          if (!info.words.length) return null;
           return new vscode.Hover(markdownFor(info));
         },
       })
