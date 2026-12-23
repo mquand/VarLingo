@@ -1,0 +1,12 @@
+# Không đóng gói vào .vsix
+.git
+.gitignore
+node_modules
+*.vsix
+.vscode
+.vscodeignore
+
+# Test chỉ dùng khi dev
+test/**
+**/test/**
+.github

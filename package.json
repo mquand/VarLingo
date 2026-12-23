@@ -1,0 +1,77 @@
+{
+  "name": "varlingo",
+  "displayName": "VarLingo",
+  "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "author": "mquand",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mquand/VarLingo.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "icon": "icon.png",
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "varlingo.translateWord",
+        "title": "VarLingo: Dịch tên biến/từ dưới con trỏ",
+        "icon": "$(symbol-variable)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "varlingo.translateWord",
+          "when": "editorTextFocus"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "VarLingo",
+      "properties": {
+        "varlingo.provider": {
+          "type": "string",
+          "enum": ["google", "microsoft", "deepl", "google-cloud"],
+          "default": "google",
+          "description": "Nguồn dịch. 'google' = endpoint miễn phí không cần key. Các provider còn lại cần API key (xem varlingo.apiKey)"
+        },
+        "varlingo.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key cho provider đã chọn (Microsoft Translator / DeepL / Google Cloud). Để trống = dùng Google free"
+        },
+        "varlingo.region": {
+          "type": "string",
+          "default": "",
+          "description": "Region cho Microsoft Translator (vd: southeastasia). Chỉ dùng khi provider=microsoft, để trống = global"
+        },
+        "varlingo.targetLanguage": {
+          "type": "string",
+          "default": "vi",
+          "description": "Mã ngôn ngữ đích (vd: vi, en, ja...) — dịch qua Google Translate"
+        },
+        "varlingo.hoverEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Bật tooltip dịch khi hover lên tên biến"
+        },
+        "varlingo.maxMeanings": {
+          "type": "number",
+          "default": 3,
+          "description": "Số nghĩa tối đa hiển thị cho mỗi từ"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test/tokenizer.test.js",
+    "package": "npx @vscode/vsce package"
+  }
+}

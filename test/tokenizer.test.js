@@ -1,0 +1,44 @@
+"use strict";
+const assert = require("assert");
+const { parseIdentifier, splitSegment, wordAt } = require("../lib/tokenizer");
+
+// splitSegment
+assert.deepStrictEqual(splitSegment("render_order_item"), ["render", "order", "item"]);
+assert.deepStrictEqual(splitSegment("shopTransaction"), ["shop", "transaction"]);
+assert.deepStrictEqual(splitSegment("fbId"), ["fb", "id"]);
+assert.deepStrictEqual(splitSegment("HTMLParser"), ["html", "parser"]);
+assert.deepStrictEqual(splitSegment("getHTTPResponseCode"), ["get", "http", "response", "code"]);
+
+// parseIdentifier - dot path
+const p = parseIdentifier("shop_transaction.creator.name");
+assert.deepStrictEqual(p.path, ["shop_transaction", "creator", "name"]);
+assert.deepStrictEqual(p.words, ["shop", "transaction", "creator", "name"]);
+assert.strictEqual(p.segments.length, 3);
+assert.deepStrictEqual(p.segments[1].words, ["creator"]);
+
+// wordAt
+const line = "items: (if shop_transaction.shop_transactions_order.order.items, do: x)";
+const found = wordAt(line, line.indexOf("creator") >= 0 ? line.indexOf("creator") : 20);
+assert.ok(found);
+assert.strictEqual(found.raw, "shop_transaction.shop_transactions_order.order.items");
+
+const camel = wordAt("const renderOrderItem = foo;", 10);
+assert.strictEqual(camel.raw, "renderOrderItem");
+
+// edge: không có identifier
+assert.strictEqual(wordAt("   ", 1), null);
+assert.strictEqual(wordAt("foo + bar", 4), null); // dấu cách hai bên -> '+'? kiểm tra
+
+// translate: Google endpoint (cache trong os.tmpdir)
+const tr = require("../lib/translate");
+tr.translateWord("vi", "render").then((r) => {
+  assert.strictEqual(r.source, "google");
+  assert.ok(r.meanings.length > 0);
+  console.log("translate smoke:", JSON.stringify(r));
+});
+
+// parseIdentifier edge cases
+assert.deepStrictEqual(parseIdentifier("@foo_bar?").words, ["foo", "bar"]);
+assert.deepStrictEqual(parseIdentifier("a.b.c").segments.map(s => s.raw), ["a", "b", "c"]);
+
+console.log("All tokenizer tests passed ✓");

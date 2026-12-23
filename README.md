@@ -1,0 +1,68 @@
+# VarLingo
+
+VS Code extension that translates variable, function, and column names in your code into another language — right on hover.
+
+Supports `snake_case`, `camelCase`, `PascalCase`, acronyms (`fb_id` → `fb`, `id`), and dot-paths.
+
+## Install
+
+```bash
+code --install-extension varlingo-0.1.0.vsix
+```
+
+or open this folder in your editor and press `F5` for a dev build.
+
+Tiếng Việt: xem file `README.vn.md`
+
+## Usage
+
+**Hover** — mouse over any identifier to see each word's meaning, aligned in columns:
+
+```
+shop_transaction.creator.name → vi
+
+shop_transaction
+  shop        → cửa hàng
+  transaction → giao dịch
+creator       → người tạo
+name          → tên
+```
+
+**Command** — right-click → "VarLingo: Translate word under cursor" (or `Cmd+Shift+P` → "VarLingo") → detailed panel beside the editor.
+
+Works on any identifier-like token: variables, function names, object keys, DB columns, class names — even single words inside string literals.
+
+## Settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `varlingo.provider` | `google` | `google` (free, no key) · `microsoft` · `deepl` · `google-cloud` |
+| `varlingo.apiKey` | _(empty)_ | API key for paid providers. Empty = fallback to free Google |
+| `varlingo.region` | _(empty)_ | Microsoft Translator region (e.g. `southeastasia`) |
+| `varlingo.targetLanguage` | `vi` | Target language: `vi`, `en`, `ja`... |
+| `varlingo.hoverEnabled` | `true` | Toggle hover tooltips |
+| `varlingo.maxMeanings` | `3` | Max meanings shown per word |
+
+Get a key: Microsoft Translator (Azure, ~2M chars/month free), DeepL (~500k chars/month free), Google Cloud Translation (~500k chars/month free).
+
+## Cache
+
+Translations are cached in `$TMPDIR/varlingo-cache/<provider>:<lang>.json` — already-translated words never hit the API again. Delete that folder to reset.
+
+## Limitations
+
+- Requires network. The `google` provider is an unofficial endpoint and may be rate-limited occasionally.
+- Machine translation sometimes picks a different sense (e.g. `order` → "đặt hàng" instead of "đơn hàng") — use `microsoft`/`deepl` with your own key for better quality.
+
+## Development
+
+```bash
+npm test                    # tokenizer tests + translation smoke test
+npm run package             # build .vsix
+```
+
+```
+extension.js          # hover provider, command, webview panel
+lib/tokenizer.js       # identifier -> words
+lib/translate.js       # providers + cache
+```
