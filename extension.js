@@ -140,6 +140,23 @@ function markdownFor(info) {
   const max = maxMeanings();
   const width = Math.max(...info.words.map((w) => w.word.length), 3);
 
+  const rich = getConfig().get("hoverStyle", "rich") !== "plain";
+  if (!rich) {
+    // Plain: code block căn cột, không màu (tương thích mọi renderer)
+    const lines = info.words.map((w) => {
+      const meaning = w.meanings.length
+        ? w.meanings.slice(0, max).join("; ").replace(/`/g, "'")
+        : t("hoverUnknown");
+      return `  ${w.word.padEnd(width)} : ${meaning}`;
+    });
+    if (lines.length === 0) lines.push(`  ${info.raw.padEnd(width)} : ${t("hoverUnknown")}`);
+    const md = new vscode.MarkdownString(
+      `**\`${info.raw}\`** → _${lang()}_\n\n\`\`\`\n${lines.join("\n")}\n\`\`\``,
+      true
+    );
+    return md;
+  }
+
   const C_WORD = color("colorWord", "--vscode-charts-blue, #3794ff");
   const C_MEAN = color("colorMeaning", "--vscode-charts-orange, #ce9178");
   const C_UNKNOWN = color("colorMeaning", "--vscode-charts-orange, #ce9178");

@@ -2,7 +2,7 @@
   "name": "varlingo",
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "publisher": "mhquan",
   "license": "MIT",
   "author": "mquand",
@@ -105,6 +105,12 @@
           "type": "string",
           "default": "",
           "description": "Màu nghĩa dịch trong hover/panel (hex, vd #ce9178). Trống = cam theme mặc định"
+        },
+        "varlingo.hoverStyle": {
+          "type": "string",
+          "enum": ["rich", "plain"],
+          "default": "rich",
+          "description": "rich = hover có màu (cần renderer hỗ trợ HTML); plain = code block đen trắng tương thích mọi nơi"
         }
       }
     }
