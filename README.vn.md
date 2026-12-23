@@ -2,7 +2,9 @@
 
 Extension VS Code dịch tên biến, hàm, cột dữ liệu trong code sang ngôn ngữ khác — ngay trên tooltip hover.
 
-Hỗ trợ `snake_case`, `camelCase`, `PascalCase`, acronym (`fb_id` → `fb`, `id`) và dot-path.
+Hỗ trợ `snake_case`, `camelCase`, `PascalCase`, `kebab-case`, acronym (`fb_id` → `fb`, `id`) và dot-path.
+
+**Dịch cả cụm** — bôi đen đoạn text/comment bất kỳ rồi chạy command (hoặc `Ctrl+Shift+T`) để dịch nguyên cụm, không chỉ từng từ.
 
 English: xem file `README.md`
 
@@ -45,6 +47,11 @@ Dịch được mọi token giống identifier: biến, tên hàm, key object, t
 | `varlingo.hoverEnabled` | `true` | Bật/tắt hover |
 | `varlingo.maxMeanings` | `3` | Số nghĩa tối đa mỗi từ |
 | `varlingo.autoCheckUpdates` | `true` | Tự check GitHub Releases khi khởi động |
+| `varlingo.displayLanguage` | `vi` | Ngôn ngữ hiển thị message/panel: `vi` hoặc `en` (độc lập với `targetLanguage`) |
+
+**Status bar** — hiện ngôn ngữ đích (`vi`) ở góc dưới phải; click để đổi nhanh. Phím tắt `Ctrl+Shift+T` dịch từ dưới con trỏ / đoạn bôi đen.
+
+**Overrides** — `overrides/<lang>.json` được tra trước mọi API. Điền các từ mà dịch máy hay ra sai nghĩa (vd `order` → "đơn hàng" thay vì "đặt hàng") — sửa file có tác dụng ngay lần hover sau.
 
 Lấy key: Microsoft Translator (Azure, free ~2M ký tự/tháng), DeepL (free ~500k/tháng), Google Cloud Translation (free ~500k/tháng).
 

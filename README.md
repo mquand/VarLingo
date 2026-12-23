@@ -2,7 +2,9 @@
 
 VS Code extension that translates variable, function, and column names in your code into another language — right on hover.
 
-Supports `snake_case`, `camelCase`, `PascalCase`, acronyms (`fb_id` → `fb`, `id`), and dot-paths.
+Supports `snake_case`, `camelCase`, `PascalCase`, `kebab-case`, acronyms (`fb_id` → `fb`, `id`), and dot-paths.
+
+**Translate a selection** — highlight any text/comment and run the command (or `Ctrl+Shift+T`) to translate the whole phrase, not just single words.
 
 ## Install
 
@@ -45,6 +47,11 @@ Works on any identifier-like token: variables, function names, object keys, DB c
 | `varlingo.hoverEnabled` | `true` | Toggle hover tooltips |
 | `varlingo.maxMeanings` | `3` | Max meanings shown per word |
 | `varlingo.autoCheckUpdates` | `true` | Auto-check GitHub Releases on startup |
+| `varlingo.displayLanguage` | `vi` | UI language for messages/panels: `vi` or `en` (independent of `targetLanguage`) |
+
+**Status bar** — shows the target language (`vi`) at the bottom-right; click it to pick a new one quickly. Shortcut: `Ctrl+Shift+T` translates the word under cursor / selection.
+
+**Overrides** — `overrides/<lang>.json` is checked before any API. Seed it with words where machine translation picks the wrong sense (e.g. `order` → "đơn hàng" not "đặt hàng"). Edit and it takes effect on next hover.
 
 Get a key: Microsoft Translator (Azure, ~2M chars/month free), DeepL (~500k chars/month free), Google Cloud Translation (~500k chars/month free).
 

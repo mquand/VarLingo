@@ -2,7 +2,7 @@
   "name": "varlingo",
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "local",
   "license": "MIT",
   "author": "mquand",
@@ -28,6 +28,19 @@
         "command": "varlingo.checkForUpdates",
         "title": "VarLingo: Check for Updates",
         "icon": "$(cloud-download)"
+      },
+      {
+        "command": "varlingo.pickLanguage",
+        "title": "VarLingo: Pick Target Language",
+        "icon": "$(globe)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "varlingo.translateWord",
+        "key": "ctrl+shift+t",
+        "mac": "ctrl+shift+t",
+        "when": "editorTextFocus"
       }
     ],
     "menus": {
@@ -76,6 +89,12 @@
           "type": "boolean",
           "default": true,
           "description": "Tự check bản cập nhật mới trên GitHub Releases sau khi khởi động"
+        },
+        "varlingo.displayLanguage": {
+          "type": "string",
+          "enum": ["vi", "en"],
+          "default": "vi",
+          "description": "Ngôn ngữ hiển thị message/panel của extension (khác với varlingo.targetLanguage là ngôn ngữ ĐÍCH dịch)"
         }
       }
     }

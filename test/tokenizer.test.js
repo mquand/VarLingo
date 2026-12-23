@@ -4,6 +4,8 @@ const { parseIdentifier, splitSegment, wordAt } = require("../lib/tokenizer");
 
 // splitSegment
 assert.deepStrictEqual(splitSegment("render_order_item"), ["render", "order", "item"]);
+assert.deepStrictEqual(splitSegment("foo-bar"), ["foo", "bar"]); // kebab-case
+assert.deepStrictEqual(splitSegment("data-test-id"), ["data", "test", "id"]);
 assert.deepStrictEqual(splitSegment("shopTransaction"), ["shop", "transaction"]);
 assert.deepStrictEqual(splitSegment("fbId"), ["fb", "id"]);
 assert.deepStrictEqual(splitSegment("HTMLParser"), ["html", "parser"]);
@@ -22,6 +24,11 @@ const found = wordAt(line, line.indexOf("creator") >= 0 ? line.indexOf("creator"
 assert.ok(found);
 assert.strictEqual(found.raw, "shop_transaction.shop_transactions_order.order.items");
 
+const kebab = wordAt("const dataTestId = el.dataset.foo-bar;", 30);
+assert.strictEqual(kebab.raw, "el.dataset.foo-bar"); // cả dot-path, kebab vẫn gộp đúng
+const kebab2 = wordAt("x = foo-bar;", 6);
+assert.strictEqual(kebab2.raw, "foo-bar");
+
 const camel = wordAt("const renderOrderItem = foo;", 10);
 assert.strictEqual(camel.raw, "renderOrderItem");
 
@@ -32,9 +39,13 @@ assert.strictEqual(wordAt("foo + bar", 4), null); // dấu cách hai bên -> '+'
 // translate: Google endpoint (cache trong os.tmpdir)
 const tr = require("../lib/translate");
 tr.translateWord("vi", "render").then((r) => {
-  assert.strictEqual(r.source, "google");
+  assert.strictEqual(r.source, "override"); // render có trong overrides/vi.json
   assert.ok(r.meanings.length > 0);
-  console.log("translate smoke:", JSON.stringify(r));
+  console.log("word smoke:", JSON.stringify(r));
+  return tr.translateText("vi", "hello world");
+}).then((r) => {
+  assert.ok(r.translation.length > 0);
+  console.log("text smoke:", JSON.stringify(r));
 });
 
 // parseIdentifier edge cases
