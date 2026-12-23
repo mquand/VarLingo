@@ -169,20 +169,33 @@ function markdownFor(info) {
   const C_DIM = "var(--vscode-descriptionForeground)";
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  
+  // Normalize: chữ đầu lowercase nếu toàn bộ từ là UPPERCASE (ĐẾN → đến)
+  const normalizeMeaning = (text) => {
+    return text.split("; ").map((part) => {
+      const trimmed = part.trim();
+      // Nếu toàn bộ chữ in hoa và > 1 ký tự thì lowercase chữ đầu
+      if (trimmed.length > 1 && trimmed === trimmed.toUpperCase() && /[A-ZÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴĐ]/.test(trimmed)) {
+        return trimmed.charAt(0).toLowerCase() + trimmed.slice(1).toLowerCase();
+      }
+      return trimmed;
+    }).join("; ");
+  };
 
   const lines = info.words.map((w) => {
     const meaning = w.meanings.length
-      ? w.meanings.slice(0, max).join("; ").replace(/`/g, "'")
+      ? normalizeMeaning(w.meanings.slice(0, max).join("; ").replace(/`/g, "'"))
       : t("hoverUnknown");
     const mColor = w.meanings.length ? C_MEAN : C_UNKNOWN;
-    return `<span style="color:${C_WORD};">${esc(w.word.padEnd(width))}</span><span style="color:${C_DIM};"> : </span><span style="color:${mColor};">${esc(meaning)}</span>`;
+    // Khoảng cách đều: biến + 1 space + : + 1 space + dịch
+    return `<tr><td><span style="color:${C_WORD};">${esc(w.word)}</span></td><td>&nbsp;</td><td><span style="color:${C_DIM};">:</span></td><td>&nbsp;</td><td><span style="color:${mColor};">${esc(meaning)}</span></td></tr>`;
   });
   if (lines.length === 0) {
-    lines.push(`<span style="color:${C_WORD};">${esc(info.raw.padEnd(width))}</span><span style="color:${C_DIM};"> : </span><span style="color:${C_UNKNOWN};">${esc(t("hoverUnknown"))}</span>`);
+    lines.push(`<tr><td><span style="color:${C_WORD};">${esc(info.raw)}</span></td><td>&nbsp;</td><td><span style="color:${C_DIM};">:</span></td><td>&nbsp;</td><td><span style="color:${C_UNKNOWN};">${esc(t("hoverUnknown"))}</span></td></tr>`);
   }
 
   const md = new vscode.MarkdownString(
-    `**\`${info.raw}\`** → _${lang()}_\n\n<pre><code>${lines.join("\n")}</code></pre>`,
+    `**\`${info.raw}\`** → _${lang()}_\n\n<table><tbody>${lines.join("")}</tbody></table>`,
     true
   );
   md.isTrusted = true;
