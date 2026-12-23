@@ -45,13 +45,23 @@ async function analyze(raw) {
 
   const decorate = (w) => byWord.get(w) || { word: w, meanings: [], source: "none" };
 
-  return {
-    raw: parsed.raw,
-    segments: parsed.segments.map((seg) => ({
-      raw: seg.raw,
-      words: seg.words.map((w) => decorate(w)),
-    })),
-  };
+  // Dedupe: mỗi từ chỉ hiện 1 lần (lần xuất hiện đầu tiên).
+  // Segment toàn từ lặp -> repeated=true, hiển thị ghi chú thay vì dịch lại.
+  const seen = new Set();
+  const segments = parsed.segments.map((seg) => {
+    const fresh = [];
+    let hadWords = false;
+    for (const w of seg.words) {
+      hadWords = true;
+      if (!seen.has(w)) {
+        seen.add(w);
+        fresh.push(decorate(w));
+      }
+    }
+    return { raw: seg.raw, words: fresh, repeated: hadWords && fresh.length === 0 };
+  });
+
+  return { raw: parsed.raw, segments };
 }
 
 function meaningText(w, max) {
@@ -88,6 +98,9 @@ function page(title, bodyHtml) {
 function renderPanelHtml(info) {
   const max = maxMeanings();
   const segHtml = info.segments.map((seg) => {
+    if (seg.repeated) {
+      return `<div class="seg"><div class="seg-raw">${escapeHtml(seg.raw)}</div><em>${escapeHtml(t("repeatedNote"))}</em></div>`;
+    }
     const wordRows = seg.words.length
       ? seg.words
           .map((w) => {
@@ -138,6 +151,10 @@ function markdownFor(info) {
 
   const lines = [];
   for (const seg of info.segments) {
+    if (seg.repeated) {
+      lines.push(`${seg.raw} → ${t("repeatedNote")}`);
+      continue;
+    }
     if (seg.words.length === 0) {
       lines.push(`${seg.raw.padEnd(width)} → ${meaning({ meanings: [] })}`);
       continue;

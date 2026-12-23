@@ -2,7 +2,7 @@
   "name": "varlingo",
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "mhquan",
   "license": "MIT",
   "author": "mquand",
