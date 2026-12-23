@@ -48,6 +48,8 @@ Dịch được mọi token giống identifier: biến, tên hàm, key object, t
 | `varlingo.maxMeanings` | `3` | Số nghĩa tối đa mỗi từ |
 | `varlingo.autoCheckUpdates` | `true` | Tự check GitHub Releases khi khởi động |
 | `varlingo.displayLanguage` | `vi` | Ngôn ngữ hiển thị message/panel: `vi` hoặc `en` (độc lập với `targetLanguage`) |
+| `varlingo.colorWord` | _(xanh theme)_ | Màu tên biến trong hover/panel, hex vd `#3794ff` |
+| `varlingo.colorMeaning` | _(cam theme)_ | Màu nghĩa dịch trong hover/panel, hex vd `#ce9178` |
 
 **Status bar** — hiện ngôn ngữ đích (`vi`) ở góc dưới phải; click để đổi nhanh. Phím tắt `Ctrl+Shift+T` dịch từ dưới con trỏ / đoạn bôi đen.
 

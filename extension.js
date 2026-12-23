@@ -36,6 +36,11 @@ function maxMeanings() {
   return getConfig().get("maxMeanings", 3);
 }
 
+function color(key, fallbackVar) {
+  const v = getConfig().get(key, "").trim();
+  return v || `var(${fallbackVar})`;
+}
+
 // Dịch toàn bộ từ trong identifier (dedupe để không gọi API nhiều lần)
 async function analyze(raw) {
   const parsed = parseIdentifier(raw);
@@ -78,19 +83,25 @@ const PANEL_CSS = `
   .seg-raw { font-family: var(--vscode-editor-font-family); font-weight: 600; margin-bottom: 6px; }
   table { border-collapse: collapse; width: 100%; }
   td { padding: 3px 8px; vertical-align: top; font-size: 13px; }
-  td.word { font-family: var(--vscode-editor-font-family); white-space: nowrap; color: var(--vscode-charts-blue, #3794ff); }
-  td.mean { color: var(--vscode-charts-orange, #ce9178); }
-  td.mean-unknown { color: var(--vscode-charts-orange, #ce9178); font-style: italic; opacity: .75; }
+  td.word { font-family: var(--vscode-editor-font-family); white-space: nowrap; color: __WORD_COLOR__; }
+  td.mean { color: __MEAN_COLOR__; }
+  td.mean-unknown { color: __MEAN_COLOR__; font-style: italic; opacity: .75; }
   .arrow { text-align: center; color: var(--vscode-descriptionForeground); padding: 4px 0; }
   .badge { font-size: 11px; }
-  .badge.ok { color: #4ec9b0; } .badge.no { color: #ce9178; }
+  .badge.ok { color: #4ec9b0; } .badge.no { color: __MEAN_COLOR__; }
   .hint { color: var(--vscode-descriptionForeground); font-size: 12px; margin-top: 12px; }
   .lbl { color: var(--vscode-descriptionForeground); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 4px; }
   .text { font-family: var(--vscode-editor-font-family); font-size: 13px; white-space: pre-wrap; background: var(--vscode-textCodeBlock-background); padding: 10px; border-radius: 6px; }
 `;
 
+function panelCss() {
+  return PANEL_CSS
+    .replaceAll("__WORD_COLOR__", color("colorWord", "--vscode-charts-blue, #3794ff"))
+    .replaceAll("__MEAN_COLOR__", color("colorMeaning", "--vscode-charts-orange, #ce9178"));
+}
+
 function page(title, bodyHtml) {
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${PANEL_CSS}</style></head><body>${bodyHtml}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${panelCss()}</style></head><body>${bodyHtml}</body></html>`;
 }
 
 function renderPanelHtml(info) {
@@ -129,9 +140,9 @@ function markdownFor(info) {
   const max = maxMeanings();
   const width = Math.max(...info.words.map((w) => w.word.length), 3);
 
-  const C_WORD = "var(--vscode-charts-blue, #3794ff)";
-  const C_MEAN = "var(--vscode-charts-orange, #ce9178)";
-  const C_UNKNOWN = "var(--vscode-charts-orange, #ce9178)";
+  const C_WORD = color("colorWord", "--vscode-charts-blue, #3794ff");
+  const C_MEAN = color("colorMeaning", "--vscode-charts-orange, #ce9178");
+  const C_UNKNOWN = color("colorMeaning", "--vscode-charts-orange, #ce9178");
   const C_DIM = "var(--vscode-descriptionForeground)";
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

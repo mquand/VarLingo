@@ -48,6 +48,8 @@ Works on any identifier-like token: variables, function names, object keys, DB c
 | `varlingo.maxMeanings` | `3` | Max meanings shown per word |
 | `varlingo.autoCheckUpdates` | `true` | Auto-check GitHub Releases on startup |
 | `varlingo.displayLanguage` | `vi` | UI language for messages/panels: `vi` or `en` (independent of `targetLanguage`) |
+| `varlingo.colorWord` | _(theme blue)_ | Variable-name color in hover/panel, hex e.g. `#3794ff` |
+| `varlingo.colorMeaning` | _(theme orange)_ | Translation color in hover/panel, hex e.g. `#ce9178` |
 
 **Status bar** — shows the target language (`vi`) at the bottom-right; click it to pick a new one quickly. Shortcut: `Ctrl+Shift+T` translates the word under cursor / selection.
 
