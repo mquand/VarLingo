@@ -42,7 +42,7 @@ function isPaused(context) {
 
 function color(key, fallbackVar) {
   const v = getConfig().get(key, "").trim();
-  return v || `var(${fallbackVar})`;
+  return v || fallbackVar;
 }
 
 // Dịch toàn bộ từ trong identifier (dedupe để không gọi API nhiều lần)
@@ -162,7 +162,7 @@ function markdownFor(info) {
   }
 
   // Lưu ý: sanitizer của VSCode chỉ giữ style trên <span> và chỉ chấp nhận
-  // color:#hex hoặc color:var(--vscode-xxx) — KHÔNG có fallback ", #hex".
+  // color:#hex; hoặc color:var(--vscode-xxx); — BẮT BUỘC có dấu ; cuối, KHÔNG fallback.
   const C_WORD = color("colorWord", "var(--vscode-charts-blue)");
   const C_MEAN = color("colorMeaning", "var(--vscode-charts-orange)");
   const C_UNKNOWN = color("colorMeaning", "var(--vscode-charts-orange)");
