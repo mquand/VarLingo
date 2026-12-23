@@ -3,7 +3,7 @@
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
   "version": "0.3.0",
-  "publisher": "local",
+  "publisher": "mhquan",
   "license": "MIT",
   "author": "mquand",
   "repository": {
