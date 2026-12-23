@@ -269,6 +269,9 @@ function activate(context) {
     updateSb();
     vscode.window.showInformationMessage(paused ? t("pausedMsg") : t("resumedMsg"));
   };
+  context.subscriptions.push(
+    vscode.commands.registerCommand("varlingo.togglePause", togglePause)
+  );
 
   const statusMenu = vscode.commands.registerCommand("varlingo.statusMenu", async () => {
     const paused = isPaused(context);

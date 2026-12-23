@@ -2,7 +2,7 @@
   "name": "varlingo",
   "displayName": "VarLingo",
   "description": "Dịch tên biến, hàm, cột dữ liệu (snake_case, camelCase, dot-path) sang ngôn ngữ khác qua Google Translate",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "publisher": "mhquan",
   "license": "MIT",
   "author": "mquand",
@@ -38,6 +38,11 @@
         "command": "varlingo.statusMenu",
         "title": "VarLingo: Status / Pause / Language",
         "icon": "$(globe)"
+      },
+      {
+        "command": "varlingo.togglePause",
+        "title": "VarLingo: Pause / Resume",
+        "icon": "$(debug-pause)"
       }
     ],
     "keybindings": [
@@ -46,6 +51,12 @@
         "key": "ctrl+shift+t",
         "mac": "ctrl+shift+t",
         "when": "editorTextFocus"
+      },
+      {
+        "command": "varlingo.togglePause",
+        "key": "ctrl+alt+t",
+        "mac": "ctrl+alt+t",
+        "when": "true"
       }
     ],
     "menus": {
